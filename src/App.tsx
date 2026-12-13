@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Copy, Download } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DemoFooter } from '@/components/DemoFooter';
 import { DemoHeader } from '@/components/DemoHeader';
@@ -68,7 +68,7 @@ export function App() {
             <DemoHeader studioUrl={config.studioUrl} viewerUrl={config.viewerUrl} />
 
             <main className="flex-1">
-                <section className="mx-auto w-full max-w-[1328px] px-4 pt-6 pb-8 sm:px-8 sm:pt-10 sm:pb-10">
+                <section className="mx-auto w-full max-w-[1328px] px-4 pt-6 pb-12 sm:px-8 sm:pt-10 sm:pb-16">
                     <div className="flex flex-col gap-6">
                         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
                             <div className="max-w-3xl space-y-2.5">
@@ -174,13 +174,7 @@ export function App() {
                             </div>
 
                             {config.chapters.length > 0 && (
-                                <aside aria-labelledby="chapters-heading" className="min-w-0">
-                                    <h2
-                                        id="chapters-heading"
-                                        className="m-0 mb-2 px-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider"
-                                    >
-                                        Nội dung trong video
-                                    </h2>
+                                <aside aria-label="Nội dung trong video" className="min-w-0">
                                     <div className="flex flex-col gap-0.5 lg:max-h-[520px] lg:overflow-y-auto">
                                         {config.chapters.map((chapter) => {
                                             const active =
@@ -188,7 +182,7 @@ export function App() {
                                                 parsedSource.kind === 'direct';
                                             const content = (
                                                 <>
-                                                    <span className="w-10 shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
+                                                    <span className="w-10 shrink-0 text-muted-foreground text-xs tabular-nums">
                                                         {formatTimestamp(chapter.timeSec)}
                                                     </span>
                                                     <span
@@ -239,67 +233,6 @@ export function App() {
                                 </aside>
                             )}
                         </div>
-                    </div>
-                </section>
-
-                <section
-                    aria-label="Liên kết hệ thống Bookaria"
-                    className="mx-auto w-full max-w-[1328px] px-4 pb-12 sm:px-8 sm:pb-16"
-                >
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <a
-                            href={config.studioUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center justify-between gap-4 rounded-2xl bg-primary px-6 py-5 text-primary-foreground no-underline shadow-[var(--shadow-button)] transition-colors duration-150 hover:bg-primary-hover motion-reduce:transition-none"
-                        >
-                            <div className="min-w-0 space-y-1">
-                                <span className="block font-mono text-primary-foreground/70 text-xs">
-                                    {config.studioUrl
-                                        .replace(/^https?:\/\//, '')
-                                        .replace(/\/.*$/, '')}
-                                </span>
-                                <span className="block font-semibold text-base sm:text-lg">
-                                    Mở Bookaria Studio
-                                </span>
-                                <span className="block text-primary-foreground/80 text-xs sm:text-sm">
-                                    Biên soạn sách 3D, kịch bản AI Boki và xuất bản mã QR
-                                </span>
-                            </div>
-                            <span
-                                aria-hidden="true"
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                            >
-                                <ArrowUpRight className="size-5" />
-                            </span>
-                        </a>
-
-                        <a
-                            href={config.viewerUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center justify-between gap-4 rounded-2xl bg-muted px-6 py-5 text-foreground no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
-                        >
-                            <div className="min-w-0 space-y-1">
-                                <span className="block font-mono text-muted-foreground text-xs">
-                                    {config.viewerUrl
-                                        .replace(/^https?:\/\//, '')
-                                        .replace(/\/.*$/, '')}
-                                </span>
-                                <span className="block font-semibold text-base sm:text-lg">
-                                    Mở Bookaria Viewer
-                                </span>
-                                <span className="block text-muted-foreground text-xs sm:text-sm">
-                                    Quét camera AR và đọc sách 3D trực tiếp trên trình duyệt
-                                </span>
-                            </div>
-                            <span
-                                aria-hidden="true"
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                            >
-                                <ArrowUpRight className="size-5" />
-                            </span>
-                        </a>
                     </div>
                 </section>
             </main>
