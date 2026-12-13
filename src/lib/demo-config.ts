@@ -1,3 +1,5 @@
+export type ThemeKind = 'light' | 'dark';
+
 export interface DemoChapter {
     id: string;
     title: string;
@@ -10,7 +12,11 @@ export interface DemoConfig {
     title: string;
     subtitle: string;
     videoUrl: string;
+    videoUrlLight: string;
+    videoUrlDark: string;
     posterUrl: string;
+    posterUrlLight: string;
+    posterUrlDark: string;
     updatedLabel: string;
     durationLabel: string;
     studioUrl: string;
@@ -24,7 +30,11 @@ export const DEFAULT_DEMO_CONFIG: DemoConfig = {
     subtitle:
         'Theo dõi toàn bộ quy trình từ nhập PDF, dàn cảnh 3D không cần viết mã, tạo giọng đọc & luồng tương tác AI Boki, xuất bản QR đến quét AR trực tiếp trên điện thoại.',
     videoUrl: '',
+    videoUrlLight: '',
+    videoUrlDark: '',
     posterUrl: '',
+    posterUrlLight: '',
+    posterUrlDark: '',
     updatedLabel: 'Phiên bản trình diễn mới nhất',
     durationLabel: '',
     studioUrl: 'https://bookaria.id.vn',
@@ -73,8 +83,33 @@ export const DEFAULT_DEMO_CONFIG: DemoConfig = {
     ],
 };
 
-function sanitizeString(value: unknown, fallback: string): string {
+function sanitizeString(value: unknown, fallback = ''): string {
     return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+export function resolveThemedMedia(
+    config: Pick<
+        DemoConfig,
+        | 'videoUrl'
+        | 'videoUrlLight'
+        | 'videoUrlDark'
+        | 'posterUrl'
+        | 'posterUrlLight'
+        | 'posterUrlDark'
+    >,
+    theme: ThemeKind,
+) {
+    const lightVideo = config.videoUrlLight || config.videoUrl;
+    const darkVideo = config.videoUrlDark || config.videoUrl;
+    const videoUrl = theme === 'dark' ? darkVideo || lightVideo : lightVideo || darkVideo;
+
+    const lightPoster = config.posterUrlLight || config.posterUrl;
+    const darkPoster = config.posterUrlDark || config.posterUrl;
+    const posterUrl = theme === 'dark' ? darkPoster || lightPoster : lightPoster || darkPoster;
+
+    const hasDualThemeVideos = Boolean(lightVideo && darkVideo && lightVideo !== darkVideo);
+
+    return { videoUrl, posterUrl, hasDualThemeVideos };
 }
 
 export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> {
@@ -88,13 +123,7 @@ export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> 
         /* Fallback cleanly to defaults + environment overrides. */
     }
 
-    const envVideo = import.meta.env.VITE_DEMO_VIDEO_URL;
-    const envPoster = import.meta.env.VITE_DEMO_POSTER_URL;
-    const envTitle = import.meta.env.VITE_DEMO_TITLE;
-    const envSubtitle = import.meta.env.VITE_DEMO_SUBTITLE;
-    const envStudio = import.meta.env.VITE_STUDIO_URL;
-    const envViewer = import.meta.env.VITE_VIEWER_URL;
-
+    const env = import.meta.env;
     const chapters = Array.isArray(raw.chapters)
         ? raw.chapters.filter(
               (c): c is DemoChapter =>
@@ -110,30 +139,40 @@ export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> 
 
     return {
         badge: sanitizeString(raw.badge, DEFAULT_DEMO_CONFIG.badge),
-        title: sanitizeString(envTitle, sanitizeString(raw.title, DEFAULT_DEMO_CONFIG.title)),
+        title: sanitizeString(
+            env.VITE_DEMO_TITLE,
+            sanitizeString(raw.title, DEFAULT_DEMO_CONFIG.title),
+        ),
         subtitle: sanitizeString(
-            envSubtitle,
+            env.VITE_DEMO_SUBTITLE,
             sanitizeString(raw.subtitle, DEFAULT_DEMO_CONFIG.subtitle),
         ),
-        videoUrl: sanitizeString(
-            envVideo,
-            typeof raw.videoUrl === 'string' ? raw.videoUrl.trim() : '',
+        videoUrl: sanitizeString(env.VITE_DEMO_VIDEO_URL, sanitizeString(raw.videoUrl)),
+        videoUrlLight: sanitizeString(
+            env.VITE_DEMO_VIDEO_URL_LIGHT,
+            sanitizeString(raw.videoUrlLight),
         ),
-        posterUrl: sanitizeString(
-            envPoster,
-            typeof raw.posterUrl === 'string' ? raw.posterUrl.trim() : '',
+        videoUrlDark: sanitizeString(
+            env.VITE_DEMO_VIDEO_URL_DARK,
+            sanitizeString(raw.videoUrlDark),
+        ),
+        posterUrl: sanitizeString(env.VITE_DEMO_POSTER_URL, sanitizeString(raw.posterUrl)),
+        posterUrlLight: sanitizeString(
+            env.VITE_DEMO_POSTER_URL_LIGHT,
+            sanitizeString(raw.posterUrlLight),
+        ),
+        posterUrlDark: sanitizeString(
+            env.VITE_DEMO_POSTER_URL_DARK,
+            sanitizeString(raw.posterUrlDark),
         ),
         updatedLabel: sanitizeString(raw.updatedLabel, DEFAULT_DEMO_CONFIG.updatedLabel),
-        durationLabel:
-            typeof raw.durationLabel === 'string'
-                ? raw.durationLabel.trim()
-                : DEFAULT_DEMO_CONFIG.durationLabel,
+        durationLabel: sanitizeString(raw.durationLabel, DEFAULT_DEMO_CONFIG.durationLabel),
         studioUrl: sanitizeString(
-            envStudio,
+            env.VITE_STUDIO_URL,
             sanitizeString(raw.studioUrl, DEFAULT_DEMO_CONFIG.studioUrl),
         ),
         viewerUrl: sanitizeString(
-            envViewer,
+            env.VITE_VIEWER_URL,
             sanitizeString(raw.viewerUrl, DEFAULT_DEMO_CONFIG.viewerUrl),
         ),
         chapters,

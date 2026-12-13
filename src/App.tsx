@@ -4,10 +4,17 @@ import { DemoFooter } from '@/components/DemoFooter';
 import { DemoHeader } from '@/components/DemoHeader';
 import { DemoVideoPlayer } from '@/components/DemoVideoPlayer';
 import { cn } from '@/lib/cn';
-import { DEFAULT_DEMO_CONFIG, type DemoConfig, loadDemoConfig } from '@/lib/demo-config';
+import {
+    DEFAULT_DEMO_CONFIG,
+    type DemoConfig,
+    loadDemoConfig,
+    resolveThemedMedia,
+} from '@/lib/demo-config';
 import { formatTimestamp, parseVideoSource } from '@/lib/video-source';
+import { useTheme } from '@/shared/theme/ThemeProvider';
 
 export function App() {
+    const { theme } = useTheme();
     const [config, setConfig] = useState<DemoConfig>(DEFAULT_DEMO_CONFIG);
     const [copied, setCopied] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
@@ -25,7 +32,8 @@ export function App() {
         return () => controller.abort();
     }, []);
 
-    const parsedSource = parseVideoSource(config.videoUrl);
+    const { videoUrl, posterUrl, hasDualThemeVideos } = resolveThemedMedia(config, theme);
+    const parsedSource = parseVideoSource(videoUrl);
     const supportsChapterSeek = parsedSource.kind === 'direct' || parsedSource.kind === 'youtube';
 
     const activeChapterId = (() => {
@@ -75,6 +83,11 @@ export function App() {
                                     <span className="text-muted-foreground text-xs">
                                         {config.updatedLabel}
                                         {config.durationLabel ? ` · ${config.durationLabel}` : ''}
+                                        {hasDualThemeVideos
+                                            ? theme === 'dark'
+                                                ? ' · Bản giao diện Tối'
+                                                : ' · Bản giao diện Sáng'
+                                            : ''}
                                     </span>
                                 </div>
                                 <h1 className="m-0 text-balance font-semibold text-2xl text-foreground tracking-[-0.03em] sm:text-4xl">
@@ -121,8 +134,8 @@ export function App() {
 
                         <div id="video-stage">
                             <DemoVideoPlayer
-                                videoUrl={config.videoUrl}
-                                posterUrl={config.posterUrl}
+                                videoUrl={videoUrl}
+                                posterUrl={posterUrl}
                                 title={config.title}
                                 videoRef={videoRef}
                                 seekSignal={seekSignal}

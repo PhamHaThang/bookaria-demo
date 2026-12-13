@@ -1,5 +1,5 @@
 import { AlertCircle, Film, Play, RotateCcw } from 'lucide-react';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { buildYouTubeEmbedUrl, parseVideoSource } from '@/lib/video-source';
 
 interface DemoVideoPlayerProps {
@@ -23,16 +23,38 @@ export function DemoVideoPlayer({
     const [loadFailed, setLoadFailed] = useState(false);
     const [retryKey, setRetryKey] = useState(0);
     const [youtubeStart, setYoutubeStart] = useState(0);
+    const playbackSnapshot = useRef({ src: '', time: 0, playing: false });
+    const pendingRestore = useRef<{ time: number; playing: boolean } | null>(null);
 
-    useEffect(() => {
-        setLoadFailed(false);
-        setYoutubeStart(0);
-    }, []);
+    const directSrc = parsed.kind === 'direct' ? parsed.src : '';
+    const prevUrlRef = useRef(videoUrl);
+    if (prevUrlRef.current !== videoUrl) {
+        prevUrlRef.current = videoUrl;
+        if (loadFailed) setLoadFailed(false);
+        if (youtubeStart !== 0) setYoutubeStart(0);
+    }
+    if (directSrc && playbackSnapshot.current.src !== directSrc) {
+        const liveTime = videoRef.current?.currentTime ?? 0;
+        const livePlaying = videoRef.current ? !videoRef.current.paused : false;
+        const savedTime = liveTime > 0 ? liveTime : playbackSnapshot.current.time;
+        const savedPlaying = liveTime > 0 ? livePlaying : playbackSnapshot.current.playing;
+        if (playbackSnapshot.current.src && savedTime > 0) {
+            pendingRestore.current = {
+                time: savedTime,
+                playing: savedPlaying,
+            };
+        }
+        playbackSnapshot.current.src = directSrc;
+    } else if (!directSrc) {
+        playbackSnapshot.current = { src: '', time: 0, playing: false };
+        pendingRestore.current = null;
+    }
 
     useEffect(() => {
         if (!seekSignal) return;
         if (parsed.kind === 'direct' && videoRef.current) {
             videoRef.current.currentTime = seekSignal.timeSec;
+            playbackSnapshot.current.time = seekSignal.timeSec;
             void videoRef.current.play().catch(() => {});
         } else if (parsed.kind === 'youtube') {
             setYoutubeStart(seekSignal.timeSec);
@@ -81,24 +103,28 @@ export function DemoVideoPlayer({
                         Chưa gắn liên kết video demo
                     </h2>
                     <p className="m-0 text-muted-foreground text-sm leading-relaxed">
-                        Thêm biến môi trường{' '}
+                        Thêm{' '}
+                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
+                            VITE_DEMO_VIDEO_URL_LIGHT
+                        </code>{' '}
+                        /{' '}
+                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
+                            VITE_DEMO_VIDEO_URL_DARK
+                        </code>{' '}
+                        (hoặc{' '}
                         <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
                             VITE_DEMO_VIDEO_URL
-                        </code>{' '}
-                        trên Vercel hoặc cập nhật trường{' '}
-                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
-                            videoUrl
-                        </code>{' '}
-                        trong{' '}
+                        </code>
+                        ) trên Vercel hoặc sửa{' '}
                         <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
                             public/demo-config.json
-                        </code>{' '}
-                        để phát ngay tại đây.
+                        </code>
+                        .
                     </p>
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-muted-foreground text-xs">
                     <Play className="size-3.5 text-foreground" aria-hidden="true" />
-                    Hỗ trợ MP4 (R2 / Vercel Blob), YouTube, Vimeo &amp; Google Drive
+                    Hỗ trợ riêng từng video cho theme Sáng / Tối · MP4, YouTube, Vimeo &amp; Drive
                 </div>
             </div>
         );
@@ -151,7 +177,7 @@ export function DemoVideoPlayer({
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#0f0f0f] shadow-[0_24px_64px_-24px_rgba(0,0,0,0.28)] sm:rounded-3xl">
                 {/* biome-ignore lint/a11y/useMediaCaption: Demo screencast includes self-contained narration/visual callouts. */}
                 <video
-                    key={`${parsed.src}-${retryKey}`}
+                    key={retryKey}
                     ref={videoRef}
                     src={parsed.src}
                     poster={posterUrl || undefined}
@@ -160,7 +186,33 @@ export function DemoVideoPlayer({
                     preload="metadata"
                     aria-label={title}
                     onError={() => setLoadFailed(true)}
-                    onTimeUpdate={(event) => onTimeUpdate?.(event.currentTarget.currentTime)}
+                    onLoadedMetadata={(event) => {
+                        const restore = pendingRestore.current;
+                        if (!restore) return;
+                        pendingRestore.current = null;
+                        const video = event.currentTarget;
+                        const clamped = Number.isFinite(video.duration)
+                            ? Math.min(restore.time, Math.max(0, video.duration - 0.1))
+                            : restore.time;
+                        video.currentTime = clamped;
+                        if (restore.playing) {
+                            void video.play().catch(() => {});
+                        }
+                    }}
+                    onPlay={() => {
+                        playbackSnapshot.current.playing = true;
+                    }}
+                    onPause={() => {
+                        playbackSnapshot.current.playing = false;
+                    }}
+                    onSeeked={(event) => {
+                        playbackSnapshot.current.time = event.currentTarget.currentTime;
+                    }}
+                    onTimeUpdate={(event) => {
+                        const t = event.currentTarget.currentTime;
+                        playbackSnapshot.current.time = t;
+                        onTimeUpdate?.(t);
+                    }}
                     className="block size-full bg-[#0f0f0f] object-contain"
                 />
             </div>
