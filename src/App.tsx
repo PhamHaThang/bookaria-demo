@@ -18,7 +18,11 @@ export function App() {
     const [config, setConfig] = useState<DemoConfig>(DEFAULT_DEMO_CONFIG);
     const [copied, setCopied] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
-    const [seekSignal, setSeekSignal] = useState<{ timeSec: number; nonce: number } | null>(null);
+    const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+    const [seekSignal, setSeekSignal] = useState<{
+        timeSec: number;
+        nonce: number;
+    } | null>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
@@ -38,7 +42,9 @@ export function App() {
 
     const activeChapterId = (() => {
         if (!config.chapters.length) return null;
-        if (parsedSource.kind !== 'direct') return config.chapters[0]?.id ?? null;
+        if (parsedSource.kind !== 'direct') {
+            return selectedChapterId ?? config.chapters[0]?.id ?? null;
+        }
         let matched = config.chapters[0];
         for (const chapter of config.chapters) {
             if (currentTime + 0.5 >= chapter.timeSec) matched = chapter;
@@ -56,7 +62,9 @@ export function App() {
         }
     }
 
-    function jumpToChapter(timeSec: number) {
+    function jumpToChapter(chapterId: string, timeSec: number) {
+        setSelectedChapterId(chapterId);
+        if (!supportsChapterSeek) return;
         setSeekSignal((prev) => ({ timeSec, nonce: (prev?.nonce ?? 0) + 1 }));
         document
             .getElementById('video-stage')
@@ -76,7 +84,7 @@ export function App() {
                                     <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-muted px-2.5 py-1 font-medium text-foreground text-xs">
                                         <span
                                             aria-hidden="true"
-                                            className="size-1.5 rounded-full bg-[var(--action-highlight)]"
+                                            className="size-1.5 rounded-full bg-success-foreground"
                                         />
                                         {config.badge}
                                     </span>
@@ -177,11 +185,23 @@ export function App() {
                                 <aside aria-label="Nội dung trong video" className="min-w-0">
                                     <div className="flex flex-col gap-0.5 lg:max-h-[520px] lg:overflow-y-auto">
                                         {config.chapters.map((chapter) => {
-                                            const active =
-                                                chapter.id === activeChapterId &&
-                                                parsedSource.kind === 'direct';
-                                            const content = (
-                                                <>
+                                            const active = chapter.id === activeChapterId;
+
+                                            return (
+                                                <button
+                                                    key={chapter.id}
+                                                    type="button"
+                                                    title={chapter.description || undefined}
+                                                    onClick={() =>
+                                                        jumpToChapter(chapter.id, chapter.timeSec)
+                                                    }
+                                                    className={cn(
+                                                        'flex w-full cursor-pointer items-baseline gap-3.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none',
+                                                        active
+                                                            ? 'bg-muted'
+                                                            : 'hover:bg-muted/60 active:bg-muted',
+                                                    )}
+                                                >
                                                     <span className="w-10 shrink-0 text-muted-foreground text-xs tabular-nums">
                                                         {formatTimestamp(chapter.timeSec)}
                                                     </span>
@@ -195,38 +215,7 @@ export function App() {
                                                     >
                                                         {chapter.title}
                                                     </span>
-                                                </>
-                                            );
-
-                                            if (supportsChapterSeek) {
-                                                return (
-                                                    <button
-                                                        key={chapter.id}
-                                                        type="button"
-                                                        title={chapter.description || undefined}
-                                                        onClick={() =>
-                                                            jumpToChapter(chapter.timeSec)
-                                                        }
-                                                        className={cn(
-                                                            'flex w-full cursor-pointer items-baseline gap-3.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none',
-                                                            active
-                                                                ? 'bg-muted'
-                                                                : 'hover:bg-muted/60',
-                                                        )}
-                                                    >
-                                                        {content}
-                                                    </button>
-                                                );
-                                            }
-
-                                            return (
-                                                <div
-                                                    key={chapter.id}
-                                                    title={chapter.description || undefined}
-                                                    className="flex items-baseline gap-3.5 rounded-lg px-3 py-2"
-                                                >
-                                                    {content}
-                                                </div>
+                                                </button>
                                             );
                                         })}
                                     </div>

@@ -3,7 +3,6 @@
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
-@import "@fontsource/jetbrains-mono/400.css";
 @import "./shared/theme/tokens.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -11,7 +10,7 @@
 @theme inline {
     --font-sans: var(--font-body);
     --font-display: var(--font-heading);
-    --font-mono: var(--font-code);
+    --font-mono: var(--font-body);
     --color-link: var(--text-link);
     --color-surface-dark: var(--surface-dark);
     --color-on-dark: var(--text-on-dark);
@@ -98,7 +97,7 @@
     code,
     pre,
     kbd {
-        font-family: var(--font-code);
+        font-family: var(--font-body);
     }
 }
 

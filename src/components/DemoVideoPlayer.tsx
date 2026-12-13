@@ -1,4 +1,4 @@
-import { AlertCircle, Film, Play, RotateCcw } from 'lucide-react';
+import { AlertCircle, Film, RotateCcw } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { buildYouTubeEmbedUrl, parseVideoSource } from '@/lib/video-source';
 
@@ -94,37 +94,17 @@ export function DemoVideoPlayer({
 
     if (parsed.kind === 'empty') {
         return (
-            <div className="flex aspect-video w-full flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-muted p-6 text-center sm:rounded-3xl sm:p-10">
-                <div className="grid size-14 place-items-center rounded-2xl border border-border bg-surface text-foreground shadow-xs">
-                    <Film className="size-6" aria-hidden="true" />
+            <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-muted p-6 text-center sm:rounded-3xl sm:p-10">
+                <div className="grid size-12 place-items-center rounded-2xl bg-surface text-muted-foreground">
+                    <Film className="size-5" aria-hidden="true" />
                 </div>
-                <div className="max-w-lg space-y-2">
-                    <h2 className="m-0 font-semibold text-foreground text-lg sm:text-xl">
-                        Chưa gắn liên kết video demo
+                <div className="space-y-1">
+                    <h2 className="m-0 font-semibold text-base text-foreground sm:text-lg">
+                        Chưa có video demo
                     </h2>
-                    <p className="m-0 text-muted-foreground text-sm leading-relaxed">
-                        Thêm{' '}
-                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
-                            VITE_DEMO_VIDEO_URL_LIGHT
-                        </code>{' '}
-                        /{' '}
-                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
-                            VITE_DEMO_VIDEO_URL_DARK
-                        </code>{' '}
-                        (hoặc{' '}
-                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
-                            VITE_DEMO_VIDEO_URL
-                        </code>
-                        ) trên Vercel hoặc sửa{' '}
-                        <code className="rounded bg-surface px-1.5 py-0.5 text-foreground text-xs">
-                            public/demo-config.json
-                        </code>
-                        .
+                    <p className="m-0 text-muted-foreground text-sm">
+                        Video giới thiệu sẽ sớm được cập nhật tại đây.
                     </p>
-                </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-muted-foreground text-xs">
-                    <Play className="size-3.5 text-foreground" aria-hidden="true" />
-                    Hỗ trợ riêng từng video cho theme Sáng / Tối · MP4, YouTube, Vimeo &amp; Drive
                 </div>
             </div>
         );
