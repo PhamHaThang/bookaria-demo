@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Copy, Download, Layers, Play, ScanLine } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DemoFooter } from '@/components/DemoFooter';
 import { DemoHeader } from '@/components/DemoHeader';
@@ -68,12 +68,12 @@ export function App() {
             <DemoHeader studioUrl={config.studioUrl} viewerUrl={config.viewerUrl} />
 
             <main className="flex-1">
-                <section className="mx-auto w-full max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-10 sm:pb-16">
-                    <div className="flex flex-col gap-5 sm:gap-6">
+                <section className="mx-auto w-full max-w-[1328px] px-4 pt-6 pb-8 sm:px-8 sm:pt-10 sm:pb-10">
+                    <div className="flex flex-col gap-6">
                         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
                             <div className="max-w-3xl space-y-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-muted px-2.5 py-1 font-medium text-foreground text-xs">
+                                    <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-muted px-2.5 py-1 font-medium text-foreground text-xs">
                                         <span
                                             aria-hidden="true"
                                             className="size-1.5 rounded-full bg-[var(--action-highlight)]"
@@ -132,214 +132,196 @@ export function App() {
                             </div>
                         </div>
 
-                        <div id="video-stage">
-                            <DemoVideoPlayer
-                                videoUrl={videoUrl}
-                                posterUrl={posterUrl}
-                                title={config.title}
-                                videoRef={videoRef}
-                                seekSignal={seekSignal}
-                                onTimeUpdate={setCurrentTime}
-                            />
-                        </div>
+                        <div
+                            className={cn(
+                                'grid grid-cols-1 items-start gap-5 lg:gap-6',
+                                config.chapters.length > 0 &&
+                                    'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px]',
+                            )}
+                        >
+                            <div className="min-w-0 space-y-3">
+                                <div id="video-stage">
+                                    <DemoVideoPlayer
+                                        videoUrl={videoUrl}
+                                        posterUrl={posterUrl}
+                                        title={config.title}
+                                        videoRef={videoRef}
+                                        seekSignal={seekSignal}
+                                        onTimeUpdate={setCurrentTime}
+                                    />
+                                </div>
 
-                        {parsedSource.kind === 'direct' && (
-                            <p className="m-0 hidden text-muted-foreground text-xs sm:block">
-                                Phím tắt:{' '}
-                                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px]">
-                                    Space
-                                </kbd>{' '}
-                                phát/tạm dừng ·{' '}
-                                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px]">
-                                    ←
-                                </kbd>{' '}
-                                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px]">
-                                    →
-                                </kbd>{' '}
-                                tua 5 giây ·{' '}
-                                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px]">
-                                    F
-                                </kbd>{' '}
-                                toàn màn hình
-                            </p>
-                        )}
+                                {parsedSource.kind === 'direct' && (
+                                    <p className="m-0 hidden text-muted-foreground text-xs sm:block">
+                                        Phím tắt:{' '}
+                                        <kbd className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                                            Space
+                                        </kbd>{' '}
+                                        phát/tạm dừng ·{' '}
+                                        <kbd className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                                            ←
+                                        </kbd>{' '}
+                                        <kbd className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                                            →
+                                        </kbd>{' '}
+                                        tua 5 giây ·{' '}
+                                        <kbd className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                                            F
+                                        </kbd>{' '}
+                                        toàn màn hình
+                                    </p>
+                                )}
+                            </div>
+
+                            {config.chapters.length > 0 && (
+                                <aside
+                                    aria-labelledby="chapters-heading"
+                                    className="rounded-2xl bg-muted/60 p-3.5 sm:p-4"
+                                >
+                                    <div className="mb-2.5 flex items-baseline justify-between gap-2 px-1">
+                                        <h2
+                                            id="chapters-heading"
+                                            className="m-0 font-semibold text-foreground text-sm"
+                                        >
+                                            Nội dung trong video
+                                        </h2>
+                                        {supportsChapterSeek && (
+                                            <span className="text-[11px] text-muted-foreground">
+                                                Nhấn để tua nhanh
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        {config.chapters.map((chapter, index) => {
+                                            const active =
+                                                chapter.id === activeChapterId &&
+                                                parsedSource.kind === 'direct';
+                                            const content = (
+                                                <>
+                                                    <div className="flex items-start justify-between gap-2.5">
+                                                        <div className="flex min-w-0 items-baseline gap-2">
+                                                            <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                                                                {String(index + 1).padStart(2, '0')}
+                                                            </span>
+                                                            <h3 className="m-0 font-medium text-foreground text-xs leading-snug sm:text-[13px]">
+                                                                {chapter.title}
+                                                            </h3>
+                                                        </div>
+                                                        <span
+                                                            className={cn(
+                                                                'inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
+                                                                active
+                                                                    ? 'bg-primary text-primary-foreground'
+                                                                    : 'bg-background/70 text-muted-foreground',
+                                                            )}
+                                                        >
+                                                            <Play
+                                                                className="size-2.5"
+                                                                aria-hidden="true"
+                                                            />
+                                                            {formatTimestamp(chapter.timeSec)}
+                                                        </span>
+                                                    </div>
+                                                    <p className="m-0 mt-1 line-clamp-2 pl-6 text-muted-foreground text-xs leading-relaxed">
+                                                        {chapter.description}
+                                                    </p>
+                                                </>
+                                            );
+
+                                            if (supportsChapterSeek) {
+                                                return (
+                                                    <button
+                                                        key={chapter.id}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            jumpToChapter(chapter.timeSec)
+                                                        }
+                                                        className={cn(
+                                                            'w-full cursor-pointer rounded-xl px-3 py-2.5 text-left transition-colors duration-150 motion-reduce:transition-none',
+                                                            active
+                                                                ? 'bg-background shadow-xs'
+                                                                : 'hover:bg-background/60',
+                                                        )}
+                                                    >
+                                                        {content}
+                                                    </button>
+                                                );
+                                            }
+
+                                            return (
+                                                <div
+                                                    key={chapter.id}
+                                                    className="rounded-xl px-3 py-2.5"
+                                                >
+                                                    {content}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </aside>
+                            )}
+                        </div>
                     </div>
                 </section>
 
-                {config.chapters.length > 0 && (
-                    <section
-                        id="chapters"
-                        aria-labelledby="chapters-heading"
-                        className="mx-auto w-full max-w-[1180px] border-border border-t px-4 py-12 sm:px-8 sm:py-16"
-                    >
-                        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 sm:mb-8">
-                            <h2
-                                id="chapters-heading"
-                                className="m-0 font-semibold text-foreground text-xl sm:text-2xl"
-                            >
-                                Nội dung trong video demo
-                            </h2>
-                            {supportsChapterSeek && (
-                                <span className="text-muted-foreground text-xs">
-                                    Nhấn vào từng mục để nhảy tới đúng phân đoạn
-                                </span>
-                            )}
-                        </div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-                            {config.chapters.map((chapter, index) => {
-                                const active =
-                                    chapter.id === activeChapterId &&
-                                    parsedSource.kind === 'direct';
-                                const content = (
-                                    <>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="font-mono text-muted-foreground text-xs tabular-nums">
-                                                {String(index + 1).padStart(2, '0')}
-                                            </span>
-                                            <span
-                                                className={cn(
-                                                    'inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 py-0.5 font-mono text-xs tabular-nums',
-                                                    active
-                                                        ? 'bg-primary text-primary-foreground'
-                                                        : 'bg-muted text-muted-foreground',
-                                                )}
-                                            >
-                                                <Play className="size-2.5" aria-hidden="true" />
-                                                {formatTimestamp(chapter.timeSec)}
-                                            </span>
-                                        </div>
-                                        <h3 className="m-0 mt-3 font-semibold text-base text-foreground">
-                                            {chapter.title}
-                                        </h3>
-                                        <p className="m-0 mt-1.5 text-muted-foreground text-sm leading-relaxed">
-                                            {chapter.description}
-                                        </p>
-                                    </>
-                                );
-
-                                if (supportsChapterSeek) {
-                                    return (
-                                        <button
-                                            key={chapter.id}
-                                            type="button"
-                                            onClick={() => jumpToChapter(chapter.timeSec)}
-                                            className={cn(
-                                                'flex cursor-pointer flex-col rounded-2xl border p-5 text-left transition-colors duration-150 motion-reduce:transition-none',
-                                                active
-                                                    ? 'border-foreground/30 bg-muted/60'
-                                                    : 'border-border bg-surface hover:border-foreground/20 hover:bg-hover/60',
-                                            )}
-                                        >
-                                            {content}
-                                        </button>
-                                    );
-                                }
-
-                                return (
-                                    <div
-                                        key={chapter.id}
-                                        className="flex flex-col rounded-2xl border border-border bg-surface p-5"
-                                    >
-                                        {content}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </section>
-                )}
-
                 <section
-                    aria-labelledby="try-bookaria-heading"
-                    className="mx-auto w-full max-w-[1180px] border-border border-t px-4 py-12 sm:px-8 sm:py-16"
+                    aria-label="Liên kết hệ thống Bookaria"
+                    className="mx-auto w-full max-w-[1328px] px-4 pb-12 sm:px-8 sm:pb-16"
                 >
-                    <div className="rounded-2xl border border-border bg-muted/50 p-6 sm:rounded-3xl sm:p-8">
-                        <div className="max-w-2xl space-y-2">
-                            <p className="m-0 font-medium text-muted-foreground text-xs uppercase tracking-wider">
-                                Trải nghiệm thực tế
-                            </p>
-                            <h2
-                                id="try-bookaria-heading"
-                                className="m-0 font-semibold text-foreground text-xl tracking-tight sm:text-2xl"
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <a
+                            href={config.studioUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between gap-4 rounded-2xl bg-primary px-6 py-5 text-primary-foreground no-underline shadow-[var(--shadow-button)] transition-colors duration-150 hover:bg-primary-hover motion-reduce:transition-none"
+                        >
+                            <div className="min-w-0 space-y-1">
+                                <span className="block font-mono text-primary-foreground/70 text-xs">
+                                    {config.studioUrl
+                                        .replace(/^https?:\/\//, '')
+                                        .replace(/\/.*$/, '')}
+                                </span>
+                                <span className="block font-semibold text-base sm:text-lg">
+                                    Mở Bookaria Studio
+                                </span>
+                                <span className="block text-primary-foreground/80 text-xs sm:text-sm">
+                                    Biên soạn sách 3D, kịch bản AI Boki và xuất bản mã QR
+                                </span>
+                            </div>
+                            <span
+                                aria-hidden="true"
+                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
                             >
-                                Dùng thử hệ thống Bookaria ngay
-                            </h2>
-                            <p className="m-0 text-muted-foreground text-sm leading-relaxed">
-                                Chọn Bookaria Studio để biên soạn sách 3D và tạo kịch bản Boki, hoặc
-                                mở Bookaria Viewer để quét marker AR trực tiếp trên trình duyệt.
-                            </p>
-                        </div>
+                                <ArrowUpRight className="size-5" />
+                            </span>
+                        </a>
 
-                        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {[
-                                {
-                                    key: 'studio',
-                                    title: 'Bookaria Studio',
-                                    description:
-                                        'Dàn cảnh 3D từ PDF, thiết lập tương tác AI Boki và xuất bản mã QR.',
-                                    cta: 'Mở Bookaria Studio',
-                                    href: config.studioUrl,
-                                    Icon: Layers,
-                                    primary: true,
-                                },
-                                {
-                                    key: 'viewer',
-                                    title: 'Bookaria Viewer',
-                                    description:
-                                        'Quét camera AR theo trang sách và xem mô hình 3D trực tuyến.',
-                                    cta: 'Mở Bookaria Viewer',
-                                    href: config.viewerUrl,
-                                    Icon: ScanLine,
-                                    primary: false,
-                                },
-                            ].map(({ key, title, description, cta, href, Icon, primary }) => {
-                                const host = href.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-                                return (
-                                    <a
-                                        key={key}
-                                        href={href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="group flex flex-col justify-between gap-5 rounded-2xl border border-border bg-surface p-5 text-foreground no-underline transition-colors duration-150 hover:border-foreground/25 hover:bg-hover/40 motion-reduce:transition-none sm:p-6"
-                                    >
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="inline-flex size-9 items-center justify-center rounded-[var(--radius-control)] border border-border bg-muted text-foreground">
-                                                    <Icon className="size-4" aria-hidden="true" />
-                                                </span>
-                                                <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-mono text-muted-foreground text-xs">
-                                                    {host}
-                                                </span>
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <h3 className="m-0 font-semibold text-base text-foreground">
-                                                    {title}
-                                                </h3>
-                                                <p className="m-0 text-muted-foreground text-sm leading-relaxed">
-                                                    {description}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-1">
-                                            <span
-                                                className={cn(
-                                                    'inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-[var(--radius-control)] border px-4 py-2 font-medium text-sm transition-colors duration-150 motion-reduce:transition-none',
-                                                    primary
-                                                        ? 'border-primary bg-primary text-primary-foreground shadow-[var(--shadow-button)] group-hover:bg-primary-hover'
-                                                        : 'border-[var(--border-button)] bg-secondary text-secondary-foreground group-hover:bg-secondary-hover',
-                                                )}
-                                            >
-                                                <span>{cta}</span>
-                                                <ArrowUpRight
-                                                    className="size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                                                    aria-hidden="true"
-                                                />
-                                            </span>
-                                        </div>
-                                    </a>
-                                );
-                            })}
-                        </div>
+                        <a
+                            href={config.viewerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between gap-4 rounded-2xl bg-muted px-6 py-5 text-foreground no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
+                        >
+                            <div className="min-w-0 space-y-1">
+                                <span className="block font-mono text-muted-foreground text-xs">
+                                    {config.viewerUrl
+                                        .replace(/^https?:\/\//, '')
+                                        .replace(/\/.*$/, '')}
+                                </span>
+                                <span className="block font-semibold text-base sm:text-lg">
+                                    Mở Bookaria Viewer
+                                </span>
+                                <span className="block text-muted-foreground text-xs sm:text-sm">
+                                    Quét camera AR và đọc sách 3D trực tiếp trên trình duyệt
+                                </span>
+                            </div>
+                            <span
+                                aria-hidden="true"
+                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                            >
+                                <ArrowUpRight className="size-5" />
+                            </span>
+                        </a>
                     </div>
                 </section>
             </main>
