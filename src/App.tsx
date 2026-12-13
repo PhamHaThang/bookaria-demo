@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Copy, Download, Play } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DemoFooter } from '@/components/DemoFooter';
 import { DemoHeader } from '@/components/DemoHeader';
@@ -136,7 +136,7 @@ export function App() {
                             className={cn(
                                 'grid grid-cols-1 items-start gap-5 lg:gap-6',
                                 config.chapters.length > 0 &&
-                                    'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px]',
+                                    'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_300px]',
                             )}
                         >
                             <div className="min-w-0 space-y-3">
@@ -174,57 +174,33 @@ export function App() {
                             </div>
 
                             {config.chapters.length > 0 && (
-                                <aside
-                                    aria-labelledby="chapters-heading"
-                                    className="rounded-2xl bg-muted/60 p-3.5 sm:p-4"
-                                >
-                                    <div className="mb-2.5 flex items-baseline justify-between gap-2 px-1">
-                                        <h2
-                                            id="chapters-heading"
-                                            className="m-0 font-semibold text-foreground text-sm"
-                                        >
-                                            Nội dung trong video
-                                        </h2>
-                                        {supportsChapterSeek && (
-                                            <span className="text-[11px] text-muted-foreground">
-                                                Nhấn để tua nhanh
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-col gap-1.5">
-                                        {config.chapters.map((chapter, index) => {
+                                <aside aria-labelledby="chapters-heading" className="min-w-0">
+                                    <h2
+                                        id="chapters-heading"
+                                        className="m-0 mb-2 px-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider"
+                                    >
+                                        Nội dung trong video
+                                    </h2>
+                                    <div className="flex flex-col gap-0.5 lg:max-h-[520px] lg:overflow-y-auto">
+                                        {config.chapters.map((chapter) => {
                                             const active =
                                                 chapter.id === activeChapterId &&
                                                 parsedSource.kind === 'direct';
                                             const content = (
                                                 <>
-                                                    <div className="flex items-start justify-between gap-2.5">
-                                                        <div className="flex min-w-0 items-baseline gap-2">
-                                                            <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-                                                                {String(index + 1).padStart(2, '0')}
-                                                            </span>
-                                                            <h3 className="m-0 font-medium text-foreground text-xs leading-snug sm:text-[13px]">
-                                                                {chapter.title}
-                                                            </h3>
-                                                        </div>
-                                                        <span
-                                                            className={cn(
-                                                                'inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
-                                                                active
-                                                                    ? 'bg-primary text-primary-foreground'
-                                                                    : 'bg-background/70 text-muted-foreground',
-                                                            )}
-                                                        >
-                                                            <Play
-                                                                className="size-2.5"
-                                                                aria-hidden="true"
-                                                            />
-                                                            {formatTimestamp(chapter.timeSec)}
-                                                        </span>
-                                                    </div>
-                                                    <p className="m-0 mt-1 line-clamp-2 pl-6 text-muted-foreground text-xs leading-relaxed">
-                                                        {chapter.description}
-                                                    </p>
+                                                    <span className="w-10 shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
+                                                        {formatTimestamp(chapter.timeSec)}
+                                                    </span>
+                                                    <span
+                                                        className={cn(
+                                                            'min-w-0 flex-1 text-sm leading-snug',
+                                                            active
+                                                                ? 'font-semibold text-foreground'
+                                                                : 'text-foreground/90',
+                                                        )}
+                                                    >
+                                                        {chapter.title}
+                                                    </span>
                                                 </>
                                             );
 
@@ -233,14 +209,15 @@ export function App() {
                                                     <button
                                                         key={chapter.id}
                                                         type="button"
+                                                        title={chapter.description || undefined}
                                                         onClick={() =>
                                                             jumpToChapter(chapter.timeSec)
                                                         }
                                                         className={cn(
-                                                            'w-full cursor-pointer rounded-xl px-3 py-2.5 text-left transition-colors duration-150 motion-reduce:transition-none',
+                                                            'flex w-full cursor-pointer items-baseline gap-3.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none',
                                                             active
-                                                                ? 'bg-background shadow-xs'
-                                                                : 'hover:bg-background/60',
+                                                                ? 'bg-muted'
+                                                                : 'hover:bg-muted/60',
                                                         )}
                                                     >
                                                         {content}
@@ -251,7 +228,8 @@ export function App() {
                                             return (
                                                 <div
                                                     key={chapter.id}
-                                                    className="rounded-xl px-3 py-2.5"
+                                                    title={chapter.description || undefined}
+                                                    className="flex items-baseline gap-3.5 rounded-lg px-3 py-2"
                                                 >
                                                     {content}
                                                 </div>
