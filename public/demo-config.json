@@ -1,0 +1,49 @@
+{
+    "badge": "Video Demo",
+    "title": "Bookaria — Nền tảng sách tương tác AR & AI",
+    "subtitle": "Theo dõi trọn vẹn quy trình từ nhập PDF, dàn cảnh 3D không cần viết mã, tạo giọng đọc & luồng tương tác AI Boki, xuất bản QR đến quét AR trực tiếp trên điện thoại.",
+    "videoUrl": "",
+    "posterUrl": "",
+    "updatedLabel": "Phiên bản trình diễn mới nhất",
+    "durationLabel": "",
+    "studioUrl": "https://bookaria.id.vn",
+    "viewerUrl": "https://viewer.bookaria.id.vn",
+    "chapters": [
+        {
+            "id": "overview",
+            "title": "Khám phá nền tảng & Thư viện 3D",
+            "description": "Giao diện trang chủ, thư viện sách mẫu, mô hình 3D và môi trường ánh sáng.",
+            "timeSec": 0
+        },
+        {
+            "id": "assets-ai",
+            "title": "Tải tài nguyên, AI 3D & Giọng đọc TTS",
+            "description": "Nhập GLB/PNG, tích hợp Sketchfab, sinh mô hình 3D từ ảnh và tạo thuyết minh.",
+            "timeSec": 45
+        },
+        {
+            "id": "editor-3d",
+            "title": "Biên soạn sách từ PDF trong 3D Editor",
+            "description": "Chọn trang PDF làm nền, đặt mô hình 3D, văn bản nổi và điểm chạm trực quan.",
+            "timeSec": 95
+        },
+        {
+            "id": "boki-interactions",
+            "title": "Luồng tương tác & Trợ lý AI Boki",
+            "description": "Thiết lập kịch bản kéo thả và tự động sinh tương tác với trợ lý Boki.",
+            "timeSec": 150
+        },
+        {
+            "id": "publish-print",
+            "title": "Cấu hình Marker AR, Xuất bản QR & In PDF",
+            "description": "Đặt vị trí QR bìa, xuất bản liên kết công khai, tải Sách PDF hoặc Tờ marker.",
+            "timeSec": 195
+        },
+        {
+            "id": "mobile-ar",
+            "title": "Quét sách AR & Đọc 3D trên di động",
+            "description": "Quét camera trực tiếp trên trình duyệt không cần cài ứng dụng.",
+            "timeSec": 235
+        }
+    ]
+}

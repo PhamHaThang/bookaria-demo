@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "./shared/theme/tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: var(--font-body);
+    --font-display: var(--font-heading);
+    --font-mono: var(--font-code);
+    --color-link: var(--text-link);
+    --color-surface-dark: var(--surface-dark);
+    --color-on-dark: var(--text-on-dark);
+    --color-on-dark-soft: var(--text-on-dark-soft);
+    --color-background: var(--bg-canvas);
+    --color-canvas: var(--bg-canvas);
+    --color-surface: var(--bg-surface);
+    --color-foreground: var(--text-primary);
+    --color-card: var(--bg-surface);
+    --color-card-foreground: var(--text-primary);
+    --color-highlight: var(--action-highlight);
+    --color-highlight-foreground: var(--text-highlight);
+    --color-primary: var(--action-primary);
+    --color-primary-foreground: var(--text-on-primary);
+    --color-primary-hover: var(--action-primary-hover);
+    --color-secondary: var(--action-secondary);
+    --color-secondary-foreground: var(--action-primary);
+    --color-secondary-hover: var(--action-secondary-hover);
+    --color-muted: var(--bg-surface-subtle);
+    --color-muted-foreground: var(--text-muted);
+    --color-selected: var(--bg-selected);
+    --color-hover: var(--bg-hover);
+    --color-destructive: var(--action-danger);
+    --color-border: var(--border-default);
+    --color-line: var(--border-default);
+    --color-input: var(--border-input);
+    --color-ring: var(--focus-color);
+    --color-success: var(--status-success-bg);
+    --color-success-foreground: var(--status-success-text);
+    --color-warning: var(--status-warning-bg);
+    --color-warning-foreground: var(--status-warning-text);
+    --color-danger: var(--status-danger-bg);
+    --color-danger-foreground: var(--status-danger-text);
+}
+
+@layer base {
+    :root {
+        font-family: var(--font-body);
+        color: var(--text-primary);
+        background: var(--bg-canvas);
+        font-size: 100%;
+        font-synthesis: none;
+        line-height: var(--leading-normal);
+        text-rendering: optimizeLegibility;
+        scrollbar-color: var(--border-input) var(--bg-canvas);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        margin: 0;
+        min-width: 320px;
+        overflow-x: clip;
+    }
+
+    button,
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+        outline: var(--focus-width) solid var(--focus-color);
+        outline-offset: var(--focus-offset);
+    }
+
+    ::selection {
+        background: var(--selection-bg);
+        color: var(--selection-text);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-heading);
+        font-weight: var(--weight-semibold);
+        line-height: var(--leading-tight);
+        letter-spacing: -0.025em;
+    }
+
+    code,
+    pre,
+    kbd {
+        font-family: var(--font-code);
+    }
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .site-header {
+        -webkit-backdrop-filter: blur(0px);
+        backdrop-filter: blur(0px);
+        transition:
+            background-color 320ms var(--ease-out),
+            backdrop-filter 320ms var(--ease-out),
+            -webkit-backdrop-filter 320ms var(--ease-out);
+    }
+
+    .site-header[data-scrolled="true"] {
+        background-color: var(--bg-header-glass);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        backdrop-filter: blur(16px) saturate(140%);
+    }
+}
+
+.site-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--surface-dark) 12%, transparent);
+    opacity: 0;
+    transform: scaleX(0.96);
+    transition:
+        opacity 320ms var(--ease-out),
+        transform 400ms var(--ease-out);
+}
+
+.site-header[data-scrolled="true"]::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header::after {
+        transition: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .site-header[data-scrolled] {
+        background-color: var(--bg-canvas);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
