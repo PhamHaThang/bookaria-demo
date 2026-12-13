@@ -248,48 +248,90 @@ export function App() {
                     </section>
                 )}
 
-                <section className="mx-auto w-full max-w-[1180px] px-4 pb-12 sm:px-8 sm:pb-16">
-                    <div className="grid grid-cols-1 gap-4 rounded-3xl border border-border bg-muted p-6 sm:grid-cols-2 sm:p-8">
-                        <div className="space-y-2">
+                <section
+                    aria-labelledby="try-bookaria-heading"
+                    className="mx-auto w-full max-w-[1180px] border-border border-t px-4 py-12 sm:px-8 sm:py-16"
+                >
+                    <div className="grid grid-cols-1 gap-6 rounded-2xl border border-border bg-muted/60 p-6 sm:rounded-3xl sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-center lg:gap-10">
+                        <div className="space-y-2.5">
                             <p className="m-0 font-medium text-muted-foreground text-xs uppercase tracking-wider">
                                 Trải nghiệm thực tế
                             </p>
-                            <h2 className="m-0 font-semibold text-foreground text-xl">
+                            <h2
+                                id="try-bookaria-heading"
+                                className="m-0 font-semibold text-foreground text-xl tracking-tight sm:text-2xl"
+                            >
                                 Dùng thử hệ thống Bookaria ngay
                             </h2>
                             <p className="m-0 max-w-md text-muted-foreground text-sm leading-relaxed">
-                                Mở trực tiếp Studio để biên soạn sách 3D hoặc quét thử sách mẫu trên
-                                trình duyệt.
+                                Chọn Bookaria Studio để biên soạn sách 3D và tạo kịch bản Boki, hoặc
+                                mở Bookaria Viewer để quét marker AR trực tiếp trên trình duyệt.
                             </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                            <a
-                                href={config.viewerUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-button)] bg-surface px-4 py-2.5 font-medium text-foreground text-sm no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
-                            >
-                                Mở Bookaria Viewer
-                                <ArrowUpRight
-                                    className="size-4 text-muted-foreground"
-                                    aria-hidden="true"
-                                />
-                            </a>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <a
                                 href={config.studioUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-primary bg-primary px-5 py-2.5 font-medium text-primary-foreground text-sm no-underline shadow-[var(--shadow-button)] transition-colors duration-150 hover:bg-primary-hover motion-reduce:transition-none"
+                                className="group flex flex-col justify-between gap-4 rounded-2xl border border-primary bg-primary p-5 text-primary-foreground no-underline shadow-[var(--shadow-button)] transition-colors duration-150 hover:bg-primary-hover motion-reduce:transition-none"
                             >
-                                Mở Bookaria Studio
-                                <ArrowUpRight className="size-4" aria-hidden="true" />
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-mono text-primary-foreground/75 text-xs">
+                                            {config.studioUrl
+                                                .replace(/^https?:\/\//, '')
+                                                .replace(/\/.*$/, '')}
+                                        </span>
+                                        <ArrowUpRight
+                                            className="size-4 shrink-0 text-primary-foreground/80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                    <h3 className="m-0 font-semibold text-base">Bookaria Studio</h3>
+                                    <p className="m-0 text-primary-foreground/80 text-xs leading-relaxed">
+                                        Dàn cảnh 3D từ PDF, thiết lập tương tác AI Boki và xuất bản
+                                        mã QR.
+                                    </p>
+                                </div>
+                                <span className="inline-flex items-center gap-1 font-medium text-xs">
+                                    Mở Studio
+                                </span>
+                            </a>
+
+                            <a
+                                href={config.viewerUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 text-foreground no-underline transition-colors duration-150 hover:border-foreground/25 hover:bg-hover/60 motion-reduce:transition-none"
+                            >
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-mono text-muted-foreground text-xs">
+                                            {config.viewerUrl
+                                                .replace(/^https?:\/\//, '')
+                                                .replace(/\/.*$/, '')}
+                                        </span>
+                                        <ArrowUpRight
+                                            className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                    <h3 className="m-0 font-semibold text-base">Bookaria Viewer</h3>
+                                    <p className="m-0 text-muted-foreground text-xs leading-relaxed">
+                                        Quét camera AR theo trang sách và xem mô hình 3D trực tuyến.
+                                    </p>
+                                </div>
+                                <span className="inline-flex items-center gap-1 font-medium text-foreground text-xs">
+                                    Mở Viewer
+                                </span>
                             </a>
                         </div>
                     </div>
                 </section>
             </main>
 
-            <DemoFooter studioUrl={config.studioUrl} viewerUrl={config.viewerUrl} />
+            <DemoFooter studioUrl={config.studioUrl} />
         </div>
     );
 }

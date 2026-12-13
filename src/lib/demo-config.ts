@@ -37,7 +37,7 @@ export const DEFAULT_DEMO_CONFIG: DemoConfig = {
     posterUrlDark: '',
     updatedLabel: 'Phiên bản trình diễn mới nhất',
     durationLabel: '',
-    studioUrl: 'https://bookaria.id.vn',
+    studioUrl: 'https://studio.bookaria.id.vn',
     viewerUrl: 'https://viewer.bookaria.id.vn',
     chapters: [
         {
