@@ -1,21 +1,21 @@
 {
     "badge": "Video Demo",
-    "title": "Bookaria — Nền tảng sách tương tác AR & AI",
-    "subtitle": "Theo dõi trọn vẹn quy trình từ nhập PDF, dàn cảnh 3D không cần viết mã, tạo giọng đọc & luồng tương tác AI Boki, xuất bản QR đến quét AR trực tiếp trên điện thoại.",
+    "title": "Bookaria — Trải nghiệm sách tương tác",
+    "subtitle": "Khám phá tổng quan quá trình biên soạn nội dung 3D và trải nghiệm sách tương tác AR trực tiếp trên trình duyệt.",
     "videoUrl": "",
     "videoUrlLight": "",
     "videoUrlDark": "",
     "posterUrl": "",
     "posterUrlLight": "",
     "posterUrlDark": "",
-    "updatedLabel": "Phiên bản trình diễn mới nhất",
+    "updatedLabel": "Phiên bản mới nhất",
     "durationLabel": "",
     "studioUrl": "https://studio.bookaria.id.vn",
     "viewerUrl": "https://viewer.bookaria.id.vn",
     "chapters": [
         {
             "id": "overview",
-            "title": "Khám phá nền tảng & Thư viện 3D",
+            "title": "Khám phá sách & thư viện tài nguyên",
             "description": "Giao diện trang chủ, thư viện sách mẫu, mô hình 3D và môi trường ánh sáng.",
             "timeSec": 0
         },

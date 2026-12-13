@@ -26,61 +26,20 @@ export interface DemoConfig {
 
 export const DEFAULT_DEMO_CONFIG: DemoConfig = {
     badge: 'Video Demo',
-    title: 'Nền tảng biên soạn và trải nghiệm sách tương tác AR & AI',
+    title: 'Bookaria — Trải nghiệm sách tương tác',
     subtitle:
-        'Theo dõi toàn bộ quy trình từ nhập PDF, dàn cảnh 3D không cần viết mã, tạo giọng đọc & luồng tương tác AI Boki, xuất bản QR đến quét AR trực tiếp trên điện thoại.',
+        'Khám phá tổng quan quá trình biên soạn nội dung 3D và trải nghiệm sách tương tác AR trực tiếp trên trình duyệt.',
     videoUrl: '',
     videoUrlLight: '',
     videoUrlDark: '',
     posterUrl: '',
     posterUrlLight: '',
     posterUrlDark: '',
-    updatedLabel: 'Phiên bản trình diễn mới nhất',
+    updatedLabel: 'Phiên bản mới nhất',
     durationLabel: '',
     studioUrl: 'https://studio.bookaria.id.vn',
     viewerUrl: 'https://viewer.bookaria.id.vn',
-    chapters: [
-        {
-            id: 'overview',
-            title: 'Khám phá nền tảng & Thư viện 3D',
-            description:
-                'Giao diện trang chủ, thư viện sách mẫu, mô hình 3D và môi trường ánh sáng.',
-            timeSec: 0,
-        },
-        {
-            id: 'assets-ai',
-            title: 'Tải tài nguyên, AI 3D & Giọng đọc TTS',
-            description:
-                'Nhập GLB/PNG, tích hợp Sketchfab, sinh mô hình 3D từ ảnh và tạo thuyết minh.',
-            timeSec: 45,
-        },
-        {
-            id: 'editor-3d',
-            title: 'Biên soạn sách từ PDF trong 3D Editor',
-            description:
-                'Chọn trang PDF làm nền, đặt mô hình 3D, văn bản nổi và điểm chạm trực quan.',
-            timeSec: 95,
-        },
-        {
-            id: 'boki-interactions',
-            title: 'Luồng tương tác & Trợ lý AI Boki',
-            description: 'Thiết lập kịch bản kéo thả và tự động sinh tương tác với trợ lý Boki.',
-            timeSec: 150,
-        },
-        {
-            id: 'publish-print',
-            title: 'Cấu hình Marker AR, Xuất bản QR & In PDF',
-            description:
-                'Đặt vị trí QR bìa, xuất bản liên kết công khai, tải Sách PDF hoặc Tờ marker.',
-            timeSec: 195,
-        },
-        {
-            id: 'mobile-ar',
-            title: 'Quét sách AR & Đọc 3D trên di động',
-            description: 'Quét camera trực tiếp trên trình duyệt không cần cài ứng dụng.',
-            timeSec: 235,
-        },
-    ],
+    chapters: [],
 };
 
 function sanitizeString(value: unknown, fallback = ''): string {
@@ -115,7 +74,10 @@ export function resolveThemedMedia(
 export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> {
     let raw: Partial<DemoConfig> = {};
     try {
-        const res = await fetch('/demo-config.json', { cache: 'no-store', signal });
+        const res = await fetch('/demo-config.json', {
+            cache: 'no-store',
+            signal,
+        });
         if (res.ok) {
             raw = (await res.json()) as Partial<DemoConfig>;
         }
