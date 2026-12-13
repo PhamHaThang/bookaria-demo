@@ -4,7 +4,7 @@
     "version": "1.0.0",
     "type": "module",
     "packageManager": "pnpm@10.34.6",
-    "description": "Bookaria Demo — Trang phát video giới thiệu nền tảng sách tương tác AR & AI, triển khai trên Vercel.",
+    "description": "Bookaria Demo — Trang phát video giới thiệu ứng dụng biên soạn và trải nghiệm sách tương tác dựa trên thực tại tăng cường và trí tuệ nhân tạo.",
     "scripts": {
         "dev": "vite",
         "build": "tsc -b && vite build",
