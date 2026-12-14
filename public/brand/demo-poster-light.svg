@@ -1,30 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Bookaria Video Demo">
-  <defs>
-    <radialGradient id="light-glow" cx="50%" cy="48%" r="58%">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#f1f2f4" />
-    </radialGradient>
-    <pattern id="light-dots" width="32" height="32" patternUnits="userSpaceOnUse">
-      <circle cx="16" cy="16" r="1.15" fill="#111111" fill-opacity="0.065" />
-    </pattern>
-  </defs>
-
-  <rect width="1600" height="900" fill="url(#light-glow)" />
-  <rect width="1600" height="900" fill="url(#light-dots)" />
-
-  <!-- Subtle concentric halo around the Bookaria eye emblem -->
-  <circle cx="800" cy="450" r="245" fill="none" stroke="#111111" stroke-opacity="0.05" stroke-width="1.5" />
-  <circle cx="800" cy="450" r="345" fill="none" stroke="#111111" stroke-opacity="0.035" stroke-width="1.5" />
-
-  <!-- Minimalist AR viewfinder corner ticks -->
-  <g fill="none" stroke="#111111" stroke-opacity="0.16" stroke-width="2.5" stroke-linecap="round">
-    <path d="M72 114 V72 H114" />
-    <path d="M1486 72 H1528 V114" />
-    <path d="M72 786 V828 H114" />
-    <path d="M1486 828 H1528 V786" />
-  </g>
-
-  <!-- Centered Bookaria eye symbol -->
+  <rect width="1600" height="900" fill="#f3f4f6" />
   <g transform="translate(800 450) scale(0.58) translate(-448 -108)" fill="#111111">
     <path fill-rule="evenodd" d="M213,108a110,110 0 1 0 220,0a110,110 0 1 0 -220,0ZM235,108a88,88 0 1 0 176,0a88,88 0 1 0 -176,0ZM293,108a30,30 0 1 0 60,0a30,30 0 1 0 -60,0Z" />
     <path fill-rule="evenodd" d="M463,108a110,110 0 1 0 220,0a110,110 0 1 0 -220,0ZM485,108a88,88 0 1 0 176,0a88,88 0 1 0 -176,0ZM543,108a30,30 0 1 0 60,0a30,30 0 1 0 -60,0Z" />
