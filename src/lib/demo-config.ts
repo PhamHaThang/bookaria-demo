@@ -46,6 +46,15 @@ function sanitizeString(value: unknown, fallback = ''): string {
     return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
 
+export const DEFAULT_DEMO_POSTERS: Record<ThemeKind, string> = {
+    light: '/brand/demo-poster-light.svg',
+    dark: '/brand/demo-poster-dark.svg',
+};
+
+export function resolvePosterUrl(posterUrl: string | undefined, theme: ThemeKind): string {
+    return sanitizeString(posterUrl, DEFAULT_DEMO_POSTERS[theme]);
+}
+
 export function resolveThemedMedia(
     config: Pick<
         DemoConfig,

@@ -1,6 +1,8 @@
-import { AlertCircle, Film, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
+import { resolvePosterUrl } from '@/lib/demo-config';
 import { buildYouTubeEmbedUrl, parseVideoSource } from '@/lib/video-source';
+import { useTheme } from '@/shared/theme/ThemeProvider';
 
 interface DemoVideoPlayerProps {
     videoUrl: string;
@@ -19,6 +21,8 @@ export function DemoVideoPlayer({
     seekSignal,
     onTimeUpdate,
 }: DemoVideoPlayerProps) {
+    const { theme } = useTheme();
+    const resolvedPoster = resolvePosterUrl(posterUrl, theme);
     const parsed = parseVideoSource(videoUrl);
     const [loadFailed, setLoadFailed] = useState(false);
     const [retryKey, setRetryKey] = useState(0);
@@ -94,17 +98,27 @@ export function DemoVideoPlayer({
 
     if (parsed.kind === 'empty') {
         return (
-            <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-muted p-6 text-center sm:rounded-3xl sm:p-10">
-                <div className="grid size-12 place-items-center rounded-2xl bg-surface text-muted-foreground">
-                    <Film className="size-5" aria-hidden="true" />
-                </div>
-                <div className="space-y-1">
-                    <h2 className="m-0 font-semibold text-base text-foreground sm:text-lg">
-                        Chưa có video demo
-                    </h2>
-                    <p className="m-0 text-muted-foreground text-sm">
-                        Video giới thiệu sẽ sớm được cập nhật tại đây.
-                    </p>
+            <div className="relative flex aspect-video w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl bg-muted p-6 text-center sm:rounded-3xl sm:p-10">
+                <img
+                    src={resolvedPoster}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 size-full object-cover opacity-55"
+                />
+                <div className="relative flex flex-col items-center gap-3 rounded-2xl bg-background/85 px-6 py-5 backdrop-blur-sm">
+                    <img
+                        src="/brand/bookaria-symbol.svg"
+                        alt="Bookaria"
+                        className="h-7 w-auto [filter:var(--logo-filter)] sm:h-8"
+                    />
+                    <div className="space-y-1">
+                        <h2 className="m-0 font-semibold text-base text-foreground sm:text-lg">
+                            Chưa có video demo
+                        </h2>
+                        <p className="m-0 text-muted-foreground text-sm">
+                            Video giới thiệu sẽ sớm được cập nhật tại đây.
+                        </p>
+                    </div>
                 </div>
             </div>
         );
@@ -154,13 +168,13 @@ export function DemoVideoPlayer({
         }
 
         return (
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#0f0f0f] shadow-[0_24px_64px_-24px_rgba(0,0,0,0.28)] sm:rounded-3xl">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-[0_24px_64px_-24px_rgba(0,0,0,0.28)] sm:rounded-3xl">
                 {/* biome-ignore lint/a11y/useMediaCaption: Demo screencast includes self-contained narration/visual callouts. */}
                 <video
                     key={retryKey}
                     ref={videoRef}
                     src={parsed.src}
-                    poster={posterUrl || undefined}
+                    poster={resolvedPoster}
                     controls
                     playsInline
                     preload="metadata"
@@ -193,7 +207,7 @@ export function DemoVideoPlayer({
                         playbackSnapshot.current.time = t;
                         onTimeUpdate?.(t);
                     }}
-                    className="block size-full bg-[#0f0f0f] object-contain"
+                    className="block size-full bg-muted object-contain"
                 />
             </div>
         );

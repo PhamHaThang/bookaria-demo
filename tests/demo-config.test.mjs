@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_DEMO_CONFIG, resolveThemedMedia } from '../src/lib/demo-config.ts';
+import {
+    DEFAULT_DEMO_CONFIG,
+    DEFAULT_DEMO_POSTERS,
+    resolvePosterUrl,
+    resolveThemedMedia,
+} from '../src/lib/demo-config.ts';
 
 test('picks light or dark video when both theme URLs are set', () => {
     const cfg = {
@@ -49,4 +54,13 @@ test('falls back cleanly when only single videoUrl or single theme video is prov
         posterUrl: '',
         hasDualThemeVideos: false,
     });
+});
+
+test('falls back to themed eye-logo poster when posterUrl is unset', () => {
+    assert.equal(resolvePosterUrl('', 'light'), DEFAULT_DEMO_POSTERS.light);
+    assert.equal(resolvePosterUrl('   ', 'dark'), DEFAULT_DEMO_POSTERS.dark);
+    assert.equal(
+        resolvePosterUrl('https://cdn.example.com/custom.webp', 'dark'),
+        'https://cdn.example.com/custom.webp',
+    );
 });
