@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
     DEFAULT_DEMO_CONFIG,
     DEFAULT_DEMO_POSTERS,
+    resolveChapters,
     resolvePosterUrl,
     resolveThemedMedia,
 } from '../src/lib/demo-config.ts';
@@ -63,4 +64,15 @@ test('falls back to themed eye-logo poster when posterUrl is unset', () => {
         resolvePosterUrl('https://cdn.example.com/custom.webp', 'dark'),
         'https://cdn.example.com/custom.webp',
     );
+});
+
+test('returns empty chapters when no video is configured and preserves valid chapters when video exists', () => {
+    const sample = [
+        { id: 'overview', title: 'Tổng quan', description: 'Mô tả', timeSec: 0 },
+        { id: 'bad', title: 123, description: 'Lỗi', timeSec: 10 },
+    ];
+    assert.deepEqual(resolveChapters(sample, false), []);
+    assert.deepEqual(resolveChapters(sample, true), [
+        { id: 'overview', title: 'Tổng quan', description: 'Mô tả', timeSec: 0 },
+    ]);
 });

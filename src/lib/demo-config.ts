@@ -80,6 +80,20 @@ export function resolveThemedMedia(
     return { videoUrl, posterUrl, hasDualThemeVideos };
 }
 
+export function resolveChapters(rawChapters: unknown, hasVideo: boolean): DemoChapter[] {
+    if (!hasVideo || !Array.isArray(rawChapters)) return [];
+    return rawChapters.filter(
+        (c): c is DemoChapter =>
+            Boolean(c) &&
+            typeof c.id === 'string' &&
+            typeof c.title === 'string' &&
+            typeof c.description === 'string' &&
+            typeof c.timeSec === 'number' &&
+            Number.isFinite(c.timeSec) &&
+            c.timeSec >= 0,
+    );
+}
+
 export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> {
     let raw: Partial<DemoConfig> = {};
     try {
@@ -95,18 +109,17 @@ export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> 
     }
 
     const env = import.meta.env;
-    const chapters = Array.isArray(raw.chapters)
-        ? raw.chapters.filter(
-              (c): c is DemoChapter =>
-                  Boolean(c) &&
-                  typeof c.id === 'string' &&
-                  typeof c.title === 'string' &&
-                  typeof c.description === 'string' &&
-                  typeof c.timeSec === 'number' &&
-                  Number.isFinite(c.timeSec) &&
-                  c.timeSec >= 0,
-          )
-        : DEFAULT_DEMO_CONFIG.chapters;
+    const videoUrl = sanitizeString(env.VITE_DEMO_VIDEO_URL, sanitizeString(raw.videoUrl));
+    const videoUrlLight = sanitizeString(
+        env.VITE_DEMO_VIDEO_URL_LIGHT,
+        sanitizeString(raw.videoUrlLight),
+    );
+    const videoUrlDark = sanitizeString(
+        env.VITE_DEMO_VIDEO_URL_DARK,
+        sanitizeString(raw.videoUrlDark),
+    );
+    const hasVideo = Boolean(videoUrl || videoUrlLight || videoUrlDark);
+    const chapters = resolveChapters(raw.chapters, hasVideo);
 
     return {
         badge: sanitizeString(raw.badge, DEFAULT_DEMO_CONFIG.badge),
@@ -118,15 +131,9 @@ export async function loadDemoConfig(signal?: AbortSignal): Promise<DemoConfig> 
             env.VITE_DEMO_SUBTITLE,
             sanitizeString(raw.subtitle, DEFAULT_DEMO_CONFIG.subtitle),
         ),
-        videoUrl: sanitizeString(env.VITE_DEMO_VIDEO_URL, sanitizeString(raw.videoUrl)),
-        videoUrlLight: sanitizeString(
-            env.VITE_DEMO_VIDEO_URL_LIGHT,
-            sanitizeString(raw.videoUrlLight),
-        ),
-        videoUrlDark: sanitizeString(
-            env.VITE_DEMO_VIDEO_URL_DARK,
-            sanitizeString(raw.videoUrlDark),
-        ),
+        videoUrl,
+        videoUrlLight,
+        videoUrlDark,
         posterUrl: sanitizeString(env.VITE_DEMO_POSTER_URL, sanitizeString(raw.posterUrl)),
         posterUrlLight: sanitizeString(
             env.VITE_DEMO_POSTER_URL_LIGHT,

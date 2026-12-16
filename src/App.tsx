@@ -38,15 +38,17 @@ export function App() {
 
     const { videoUrl, posterUrl, hasDualThemeVideos } = resolveThemedMedia(config, theme);
     const parsedSource = parseVideoSource(videoUrl);
+    const hasPlayableVideo = parsedSource.kind !== 'empty' && parsedSource.kind !== 'invalid';
+    const chapters = hasPlayableVideo ? config.chapters : [];
     const supportsChapterSeek = parsedSource.kind === 'direct' || parsedSource.kind === 'youtube';
 
     const activeChapterId = (() => {
-        if (!config.chapters.length) return null;
+        if (!chapters.length) return null;
         if (parsedSource.kind !== 'direct') {
-            return selectedChapterId ?? config.chapters[0]?.id ?? null;
+            return selectedChapterId ?? chapters[0]?.id ?? null;
         }
-        let matched = config.chapters[0];
-        for (const chapter of config.chapters) {
+        let matched = chapters[0];
+        for (const chapter of chapters) {
             if (currentTime + 0.5 >= chapter.timeSec) matched = chapter;
         }
         return matched?.id ?? null;
@@ -143,7 +145,7 @@ export function App() {
                         <div
                             className={cn(
                                 'grid grid-cols-1 items-start gap-5 lg:gap-6',
-                                config.chapters.length > 0 &&
+                                chapters.length > 0 &&
                                     'lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_300px]',
                             )}
                         >
@@ -181,10 +183,10 @@ export function App() {
                                 )}
                             </div>
 
-                            {config.chapters.length > 0 && (
+                            {chapters.length > 0 && (
                                 <aside aria-label="Nội dung trong video" className="min-w-0">
                                     <div className="flex flex-col gap-0.5 lg:max-h-[520px] lg:overflow-y-auto">
-                                        {config.chapters.map((chapter) => {
+                                        {chapters.map((chapter) => {
                                             const active = chapter.id === activeChapterId;
 
                                             return (
